@@ -1,33 +1,31 @@
-
-import React from "react";
-import Slider from "react-slick";
+import SliderImport from "react-slick";
+import { Clock, Loader } from "lucide-react";
 
 import { useFetch } from "./useFetch";
 import RecipeCard from "./RecipeCard";
 
-import { Clock, Loader } from "lucide-react";
+const Slider = SliderImport?.default || SliderImport;
 
 const RecipeSlider = ({ title, fetchUrl }) => {
   const { data, loading, error } = useFetch(fetchUrl);
 
-  const meals = data?.meals || [];
+  const meals = Array.isArray(data?.meals) ? data.meals : [];
 
   const settings = {
     dots: false,
     infinite: meals.length > 3,
     speed: 600,
-    slidesToShow: 3,
+    slidesToShow: Math.min(3, Math.max(1, meals.length)),
     slidesToScroll: 1,
     autoplay: meals.length > 3,
     autoplaySpeed: 2000,
     cssEase: "linear",
     arrows: true,
-
     responsive: [
       {
         breakpoint: 1024,
         settings: {
-          slidesToShow: 2,
+          slidesToShow: Math.min(2, Math.max(1, meals.length)),
         },
       },
       {
@@ -41,8 +39,11 @@ const RecipeSlider = ({ title, fetchUrl }) => {
 
   if (loading) {
     return (
-      <div className="text-center p-8 text-gray-300">
-        <Loader className="animate-spin inline-block mr-2 text-blue-400" />
+      <div className="text-center p-8 text-gray-300" role="status">
+        <Loader
+          className="animate-spin inline-block mr-2 text-blue-400"
+          aria-hidden="true"
+        />
         Loading {title}...
       </div>
     );
@@ -50,8 +51,8 @@ const RecipeSlider = ({ title, fetchUrl }) => {
 
   if (error) {
     return (
-      <p className="text-center text-red-400 p-6">
-        Failed to load {title}. Please try again.
+      <p role="alert" className="text-center text-red-400 p-6">
+        Failed to load {title}: {error}
       </p>
     );
   }
@@ -65,9 +66,9 @@ const RecipeSlider = ({ title, fetchUrl }) => {
   }
 
   return (
-    <section className="mt-2 mx-auto">
+    <section className="mt-4 mx-auto">
       <h2 className="text-3xl font-extrabold text-gray-100 mb-6 tracking-tight border-l-4 border-yellow-400 pl-4 flex items-center">
-        <Clock className="w-6 h-6 mr-3 text-blue-500" />
+        <Clock className="w-6 h-6 mr-3 text-blue-500" aria-hidden="true" />
         {title}
       </h2>
 

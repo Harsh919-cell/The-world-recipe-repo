@@ -1,9 +1,17 @@
 @import "tailwindcss";
-
 @import "slick-carousel/slick/slick.css";
 @import "slick-carousel/slick/slick-theme.css";
 
-body{
-  background-color: black;
-  color: white;
+@utility scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+body {
+  background-color: #030712;
+  color: #f3f4f6;
 }

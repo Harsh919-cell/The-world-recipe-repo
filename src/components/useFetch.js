@@ -1,29 +1,31 @@
-
 import { useEffect, useState } from "react";
+import { API_URL } from "../config";
 
-export const API_URL = "https://www.themealdb.com/api/json/v1/1/";
+const INITIAL_STATE = {
+  url: null,
+  data: null,
+  loading: false,
+  error: null,
+};
 
 export const useFetch = (url) => {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [state, setState] = useState(() => ({
+    ...INITIAL_STATE,
+    url: url || null,
+    loading: Boolean(url),
+  }));
 
   useEffect(() => {
     if (!url) {
-      setData(null);
-      setLoading(false);
-      setError("API URL is missing");
-      return;
+      return undefined;
     }
 
     const controller = new AbortController();
 
     const fetchData = async () => {
       try {
-        setLoading(true);
-        setError(null);
-
-        const response = await fetch(url, {
+        const finalUrl = url.startsWith("http") ? url : `${API_URL}${url}`;
+        const response = await fetch(finalUrl, {
           signal: controller.signal,
         });
 
@@ -34,16 +36,21 @@ export const useFetch = (url) => {
         const result = await response.json();
 
         if (!controller.signal.aborted) {
-          setData(result);
+          setState({
+            url,
+            data: result,
+            loading: false,
+            error: null,
+          });
         }
       } catch (err) {
-        if (err.name !== "AbortError") {
-          setError(err.message);
-          setData(null);
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
+        if (err.name !== "AbortError" && !controller.signal.aborted) {
+          setState({
+            url,
+            data: null,
+            loading: false,
+            error: err.message || "Failed to fetch data.",
+          });
         }
       }
     };
@@ -53,5 +60,17 @@ export const useFetch = (url) => {
     return () => controller.abort();
   }, [url]);
 
-  return { data, loading, error };
+  if (!url) {
+    return { data: null, loading: false, error: null };
+  }
+
+  if (state.url !== url) {
+    return { data: null, loading: true, error: null };
+  }
+
+  return {
+    data: state.data,
+    loading: state.loading,
+    error: state.error,
+  };
 };
